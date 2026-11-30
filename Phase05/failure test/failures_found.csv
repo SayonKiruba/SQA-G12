@@ -1,7 +1,5 @@
 test_file,test_class,test_name,result,path_coverage,details
-test_error_logger.py,TestErrorLogger,test_el_01_transaction_error,PASSED,Statement,
-test_error_logger.py,TestErrorLogger,test_el_02_fatal_error,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_01_read_game,FAILED,Statement,"self = <test_file_manager.TestFileManager object at 0x000001CAB0EB8A50>
+est_file_manager.py,TestFileManager,test_fm_01_read_game,FAILED,Statement,"self = <test_file_manager.TestFileManager object at 0x000001CAB0EB8A50>
 tmp_path = WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_fm_01_read_game0')
 
     def test_fm_01_read_game(self, tmp_path):
@@ -53,19 +51,6 @@ path = WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/
 E       NameError: name 'game' is not defined
 
 Backend\file_manager.py:30: NameError"
-test_file_manager.py,TestFileManager,test_fm_03_read_malformed_game,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_04_read_collection,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_05_read_empty_collection,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_06_read_malformed_collection,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_07_write_games,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_08_write_empty_games,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_09_write_collections,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_10_write_empty_collection,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_11_read_record_lines,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_12_read_missing_file,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_13_write_record_lines,PASSED,Statement,
-test_file_manager.py,TestFileManager,test_fm_14_overwrite_file,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_01_initialize,PASSED,Statement,
 test_main.py,TestBackEnd,test_be_02_load_all,FAILED,Statement,"self = <test_main.TestBackEnd object at 0x000001CAB0EB96D0>
 master_files = [WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_be_02_load_all0/current-users.txt'), Wi...sPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_be_02_load_all0/new-available-games.txt'), ...]
 
@@ -93,24 +78,6 @@ path = WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/
 E       NameError: name 'game' is not defined
 
 Backend\file_manager.py:30: NameError"
-test_main.py,TestBackEnd,test_be_03_apply_all_transactions,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_04_skip_invalid_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_05_end_of_session,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_06_create_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_07_delete_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_08_sell_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_09_buy_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_10_refund_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_11_add_credit_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_12_unknown_transaction,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_13_save_all,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_14_apply_create,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_15_apply_duplicate_create,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_16_apply_delete,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_17_apply_missing_delete,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_18_apply_add_credit,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_19_apply_missing_add_credit,PASSED,Statement,
-test_main.py,TestBackEnd,test_be_20_apply_excess_credit,PASSED,Statement,
 test_main.py,TestMain,test_mn_01_custom_paths,FAILED,Statement,"self = <test_main.TestMain object at 0x000001CAB0EB8CD0>
 master_files = [WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_mn_01_custom_paths0/current-users.txt')...h('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_mn_01_custom_paths0/new-available-games.txt'), ...]
 
@@ -173,8 +140,6 @@ path = 'available-games.txt'
 E       NameError: name 'game' is not defined
 
 C:\Users\Sayon\Documents\sqa\SQA-G12\Phase05\Backend\file_manager.py:30: NameError"
-test_main.py,TestMain,test_mn_03_missing_input,PASSED,Statement,
-test_main.py,TestMain,test_mn_04_malformed_input,PASSED,Statement,
 test_main.py,TestMain,test_mn_05_module_entry_point,FAILED,Statement,"self = <test_main.TestMain object at 0x000001CAB0D830B0>
 master_files = [WindowsPath('C:/Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_mn_05_module_entry_point0/current-users...Users/Sayon/AppData/Local/Temp/pytest-of-Sayon/pytest-20/test_mn_05_module_entry_point0/new-available-games.txt'), ...]
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CAB0FE0FC0>
@@ -217,57 +182,3 @@ path = 'C:\\Users\\Sayon\\AppData\\Local\\Temp\\pytest-of-Sayon\\pytest-20\\test
 E       NameError: name 'game' is not defined
 
 Backend\file_manager.py:30: NameError"
-test_models.py,TestUser,test_md_01_initialize_user,PASSED,Statement,
-test_models.py,TestGame,test_md_02_initialize_game,PASSED,Statement,
-test_models.py,TestGameOwnership,test_md_03_initialize_ownership,PASSED,Statement,
-test_record_format.py,TestRecordFormat,test_rf_01_split_multiword_field,PASSED,Statement,
-test_record_format.py,TestRecordFormat,test_rf_02_split_malformed_record,PASSED,Statement,
-test_record_format.py,TestRecordFormat,test_rf_03_split_padded_record,PASSED,Statement,
-test_record_format.py,TestRecordFormat,test_rf_04_split_one_trailing_field,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_01_initialize,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_02_load_transactions,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_03_load_session_boundaries,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_04_load_missing_file,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_05_append_transactions,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_06_record_valid_transaction,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_07_record_empty_transaction,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_08_record_multiline_transaction,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_09_record_end_sentinel,PASSED,Statement,
-test_transaction_backend.py,TestTransactionStore,test_ts_10_clear_transactions,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_01_initialize,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_02_load_data,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_03_find_existing_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_04_find_missing_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_05_find_wrong_seller,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_06_owns_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_07_does_not_own_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_08_sell_new_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_09_sell_duplicate_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_10_buy_available_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_11_buy_unavailable_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_12_buy_already_owned_game,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_13_remove_user_games,PASSED,Statement,
-test_transaction_manager.py,TestTransactionManager,test_tm_14_remove_user_without_games,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_01_initialize,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_02_load_valid_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_03_load_empty_file,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_04_load_malformed_record,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_05_save_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_06_save_empty_list,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_07_find_existing_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_08_find_missing_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_09_search_ignoring_case,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_10_search_no_matches,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_11_add_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_12_add_duplicate_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_13_add_default_credit,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_14_remove_existing_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_15_remove_missing_user,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_16_adjust_missing_user,PASSED,Path,
-test_users_backend.py,TestUserStore,test_us_17_adjust_below_zero,PASSED,Path,
-test_users_backend.py,TestUserStore,test_us_18_adjust_above_maximum,PASSED,Path,
-test_users_backend.py,TestUserStore,test_us_19_adjust_valid_credit,PASSED,Path,
-test_users_backend.py,TestUserStore,test_us_20_adjust_to_minimum,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_21_adjust_to_maximum,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_22_read_record_lines,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_23_write_record_lines,PASSED,Statement,
