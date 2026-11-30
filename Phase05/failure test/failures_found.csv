@@ -182,7 +182,3 @@ path = 'C:\\Users\\Sayon\\AppData\\Local\\Temp\\pytest-of-Sayon\\pytest-20\\test
 E       NameError: name 'game' is not defined
 
 Backend\file_manager.py:30: NameError"
-test_users_backend.py,TestUserStore,test_us_20_adjust_to_minimum,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_21_adjust_to_maximum,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_22_read_record_lines,PASSED,Statement,
-test_users_backend.py,TestUserStore,test_us_23_write_record_lines,PASSED,Statement,
