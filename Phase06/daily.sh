@@ -1,108 +1,125 @@
 #!/usr/bin/env bash
+# daily.sh - one simulated day of the Digital Games Distribution System (Phase 6)
+#
+#   1. runs the Front End once per transaction session; each session writes its
+#      own Daily Transaction File
+#   2. concatenates the session files into one Merged Daily Transaction File
+#   3. runs the Back End on the merged file, producing the New Current User
+#      Accounts, New Available Games and New Games Collection files
+#
+# Usage:  ./daily.sh [-s STATE_DIR] [-o OUT_DIR] [session.inp ...]
+#   session.inp   one Front End session per file (typed input, ending in logout).
+#                 With no files the Front End runs interactively; after each
+#                 session you are asked whether to run another one.
+#   -s STATE_DIR  folder holding the current master files (default: ./state).
+#                 If it has none, they are created from data/initial/. After a
+#                 successful run they are replaced by the Back End's new files.
+#   -o OUT_DIR    folder that receives a copy of everything this run produced
+#                 (default: ./runs/daily_<date>_<time>).
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/Backend"
 FRONTEND_DIR="$ROOT_DIR/FrontEnd A/FrontEndA/phase2"
-SEED_DIR="$FRONTEND_DIR/data"
 FRONTEND="$FRONTEND_DIR/frontend"
+INITIAL_DIR="$ROOT_DIR/data/initial"
 PYTHON="${PYTHON:-python3}"
 
-USERS="$BACKEND_DIR/current-users.txt"
-GAMES="$BACKEND_DIR/available-games.txt"
-COLLECTION="$BACKEND_DIR/game-collection.txt"
+STATE_DIR="$ROOT_DIR/state"
+OUT_DIR=""
 
 usage() {
-    echo "Usage: $0 [session-input-file ...]" >&2
-    echo "Without input files, the Front End runs interactively." >&2
+    sed -n '2,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
+die() { echo "daily.sh: $*" >&2; exit 1; }
 
-if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    usage
-    exit 0
-fi
+while getopts ":s:o:h" opt; do
+    case "$opt" in
+        s) STATE_DIR="$OPTARG" ;;
+        o) OUT_DIR="$OPTARG" ;;
+        h) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
 
-if [[ ! -d "$BACKEND_DIR" || ! -d "$FRONTEND_DIR" ]]; then
-    echo "Error: expected Phase06 Backend and Front End directories." >&2
-    exit 1
-fi
-
-if ! make -s -C "$FRONTEND_DIR"; then
-    echo "Error: Front End build failed." >&2
-    exit 1
-fi
-
-state_count=0
-session_number=0
-for state_file in "$USERS" "$GAMES" "$COLLECTION"; do
-    if [[ -f "$state_file" ]]; then
-        ((state_count += 1))
-    fi
+[[ -d "$BACKEND_DIR" && -d "$FRONTEND_DIR" ]] || die "Backend or Front End folder not found next to this script."
+[[ -n "$OUT_DIR" ]] || OUT_DIR="$ROOT_DIR/runs/daily_$(date +%Y-%m-%d_%H%M%S)"
+for input_file in "$@"; do
+    [[ -f "$input_file" ]] || die "session input file not found: $input_file"
 done
 
-if (( state_count == 0 )); then
-    for seed in current-users.txt available-games.txt game-collection.txt; do
-        if [[ ! -f "$SEED_DIR/$seed" ]]; then
-            echo "Error: missing initial database $SEED_DIR/$seed" >&2
-            exit 1
-        fi
+make -s -C "$FRONTEND_DIR" >/dev/null || die "Front End build failed."
+
+USERS="$STATE_DIR/current-users.txt"
+GAMES="$STATE_DIR/available-games.txt"
+COLLECTION="$STATE_DIR/game-collection.txt"
+
+# --- make sure the three master files exist (all or none) ---
+mkdir -p "$STATE_DIR"
+present=0
+for f in "$USERS" "$GAMES" "$COLLECTION"; do [[ -f "$f" ]] && present=$((present + 1)); done
+if (( present == 0 )); then
+    for name in current-users.txt available-games.txt game-collection.txt; do
+        [[ -f "$INITIAL_DIR/$name" ]] || die "missing initial file $INITIAL_DIR/$name"
+        # keep everything up to and including the END line
+        awk '{ print } $1 == "END" { found = 1; exit } END { if (!found) print "END" }' \
+            "$INITIAL_DIR/$name" > "$STATE_DIR/$name"
     done
-    for pair in \
-        "current-users.txt:$USERS" \
-        "available-games.txt:$GAMES" \
-        "game-collection.txt:$COLLECTION"; do
-        source_name="${pair%%:*}"
-        target="${pair#*:}"
-        awk '$1 == "END" { print "END"; found = 1; exit } { print }
-             END { if (!found) print "END" }' \
-            "$SEED_DIR/$source_name" > "$target"
-    done
-elif (( state_count != 3 )); then
-    echo "Error: backend database is incomplete; refusing to initialize over existing state." >&2
-    exit 1
+elif (( present != 3 )); then
+    die "$STATE_DIR holds only some of the master files; fix or delete it."
 fi
 
-TEMP_DIR="$(mktemp -d "$BACKEND_DIR/.daily.XXXXXX")"
-cleanup() {
-    rm -rf -- "$TEMP_DIR"
-}
-trap cleanup EXIT
+mkdir -p "$OUT_DIR/inputs" "$OUT_DIR/session-transactions" "$OUT_DIR/start-of-day"
+cp "$USERS" "$GAMES" "$COLLECTION" "$OUT_DIR/start-of-day/"
 
-TRANSACTIONS="$TEMP_DIR/transaction.txt"
-: > "$TRANSACTIONS"
+MERGED="$OUT_DIR/merged-daily-transactions.txt"
+: > "$MERGED"
+n=0
 
-run_frontend() {
-    local transaction_part="$1"
-    shift
-    "$FRONTEND" "$USERS" "$GAMES" "$COLLECTION" "$transaction_part" "$@"
-    if [[ ! -s "$transaction_part" ]]; then
-        echo "Error: Front End produced no transactions; log out before ending each session." >&2
-        exit 1
+run_session() {   # run_session <session-number> ; Front End reads stdin
+    local part
+    part="$OUT_DIR/session-transactions/session-$(printf '%02d' "$1").atf"
+    : > "$part"
+    "$FRONTEND" "$USERS" "$GAMES" "$COLLECTION" "$part"
+    if [[ -s "$part" ]]; then
+        cat "$part" >> "$MERGED"
+    else
+        echo "daily.sh: session $1 wrote no transactions (never logged in, or never logged out)." >&2
     fi
-    cat "$transaction_part" >> "$TRANSACTIONS"
 }
 
 if (( $# == 0 )); then
-    run_frontend "$TEMP_DIR/frontend-transactions.txt"
+    while :; do
+        n=$((n + 1))
+        echo "=== Interactive session $n (log in, work, then 'logout') ==="
+        run_session "$n" || true
+        read -r -p "Run another session? [y/N] " again || again=n
+        [[ "$again" =~ ^[Yy] ]] || break
+    done
 else
     for input_file in "$@"; do
-        if [[ ! -f "$input_file" ]]; then
-            echo "Error: session input file not found: $input_file" >&2
-            exit 1
-        fi
-        part="$TEMP_DIR/session-$((++session_number)).txt"
-        run_frontend "$part" < "$input_file"
+        n=$((n + 1))
+        saved="$OUT_DIR/inputs/$(basename "$input_file")"
+        [[ -e "$saved" ]] && saved="$OUT_DIR/inputs/$(printf '%02d' "$n")-$(basename "$input_file")"
+        cp "$input_file" "$saved"
+        echo "=== Session $n: $(basename "$input_file") ==="
+        run_session "$n" < "$input_file" > "$OUT_DIR/session-transactions/session-$(printf '%02d' "$n").screen.txt" \
+            || die "Front End failed on $input_file"
     done
 fi
 
-"$PYTHON" "$BACKEND_DIR/main.py" \
-    "$USERS" "$GAMES" "$COLLECTION" "$TRANSACTIONS" \
-    "$TEMP_DIR/new-current-users.txt" \
-    "$TEMP_DIR/new-available-games.txt" \
-    "$TEMP_DIR/new-game-collection.txt"
+[[ -s "$MERGED" ]] || die "no transactions were produced; master files left unchanged."
 
-mv -- "$TEMP_DIR/new-current-users.txt" "$USERS"
-mv -- "$TEMP_DIR/new-available-games.txt" "$GAMES"
-mv -- "$TEMP_DIR/new-game-collection.txt" "$COLLECTION"
+# --- Back End: write to the output folder first, replace master files only on success ---
+NEW_USERS="$OUT_DIR/new-current-users.txt"
+NEW_GAMES="$OUT_DIR/new-available-games.txt"
+NEW_COLLECTION="$OUT_DIR/new-game-collection.txt"
+"$PYTHON" "$BACKEND_DIR/main.py" "$USERS" "$GAMES" "$COLLECTION" "$MERGED" \
+    "$NEW_USERS" "$NEW_GAMES" "$NEW_COLLECTION" 2>&1 | tee "$OUT_DIR/backend.log"
+[[ ${PIPESTATUS[0]} -eq 0 ]] || die "Back End failed; master files left unchanged."
 
-echo "Daily transactions applied; backend databases updated."
+cp "$NEW_USERS" "$USERS"
+cp "$NEW_GAMES" "$GAMES"
+cp "$NEW_COLLECTION" "$COLLECTION"
+echo "Daily run complete: $n session(s). Output saved in $OUT_DIR"
